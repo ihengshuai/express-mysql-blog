@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>博客</title>
+
+  <style>
+    .article-list {
+      padding: 24px 0;
+    }
+
+    .article-list a {
+      text-decoration: none;
+      color: #333;
+    }
+
+    .article-item {
+      padding: 24px;
+      border-radius: 12px;
+      background: white;
+      box-shadow: 0 0 12px rgba(0,0,0,0.1);
+      margin-bottom: 12px;
+      transition: all 200ms ease;
+    }
+    .article-item:hover  {
+      transform: translateY(-2px);
+    }
+
+    .article-title {
+      font-size: 18px;
+      font-weight: bold;
+      margin-bottom: 16px;
+    }
+
+    .article-content {
+      font-size: 14px;
+      color: #666;
+      margin: 0;
+    }
+
+    #loading,
+    #no-more {
+      text-align: center;
+      font-size: 12px;
+      color: #666;
+    }
+
+    .author {
+      font-size: 12px;
+      color: #666;
+      margin-left: 12px;
+    }
+  </style>
+
+  <script>
+    const state = {
+      articles: JSON.parse('<%- JSON.stringify(articles) %>') || [],
+      pager: JSON.parse('<%- JSON.stringify(pager) %>') || { total: 0, page: 1, pageSize: 10 },
+      loading: false,
+    }
+  </script>
+</head>
+<body>
+  <%- include('./layout/nav.ejs')%>
+
+  <main>
+    <ul class="article-list">
+      <% if (!!articles.length) {%>
+        <% articles.forEach(function(article) { %>
+          <li class="article-item">
+            <a href="/article/detail/<%= article.id %>" target="_blank">
+              <div class="article-title"><%= article.title %>
+                <span class="author">作者：<%= article.username%></span>
+                <span class="author"><%= article.createTime%></span>
+              </div>
+              <p class="article-content"><%= article.description %></p>
+            </a>
+          </li>
+        <% }) %>
+      <% } %>
+    </ul>
+
+    <% if (pager.page * pager.pageSize >= pager.total) { %>
+      <p id="no-more">暂无更多 ~</p>
+    <% } %>
+    <p style="display: none;" id="no-more">暂无更多 ~</p>
+    <p style="display: none;" id="loading">加载中...</p>
+  </main>
+
+  <script>
+    async function loadData() {
+      if (state.loading) return
+
+      if (state.pager.page * state.pager.pageSize >= state.pager.total) return
+
+      state.loading = true
+      document.querySelector('#loading').style.display = 'block'
+
+      state.pager.page ++
+
+      try {
+        const res = await fetch('/api/posts?page=' + state.pager.page).then(res => res.json())
+        state.articles.push(...res.data.list)
+
+        // 渲染html节点
+        render(state.articles, '.article-list')
+      } finally {
+        document.querySelector('#loading').style.display = 'none'
+        state.loading = false
+
+        if (state.articles.length >= state.pager.total) {
+          document.querySelector('#no-more').style.display = 'block'
+        }
+      }
+      
+    }
+
+    function render(list, selector) {
+      const elements = list.map(item => {
+        const li = document.createElement('li')
+        li.className = 'article-item'
+
+        li.innerHTML = `
+          <a href="/article/detail/${item.id}" target="_blank">
+            <div class="article-title">${item.title}
+              <span class="author">作者：${item.username}</span>
+              <span class="author">${item.createTime}</span>
+            </div>
+            <p class="article-content">${item.description}</p>
+          </a>
+        `
+
+        return li
+      })
+      document.querySelector(selector).append(...elements)
+    }
+
+    window.addEventListener("scroll", () => {
+      if (document.body.scrollTop + document.body.clientHeight >= document.body.scrollHeight - 10) {
+        loadData()
+      }
+    })
+  </script>
+</body>
+</html>

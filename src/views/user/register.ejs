@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>注册</title>
+  <%- include('../layout/header.ejs') %>
+</head>
+<body>
+  <input type="text" id="username" placeholder="用户名">
+  <input type="password" id="password" placeholder="密码">
+
+  <button id="login">注册</button>
+
+  <br>
+  <br>
+  <a href="/login">有账号？去登录</a>
+
+
+  <script>
+    const btn = document.querySelector('#login')
+
+    btn.addEventListener('click', handler)
+
+    async function handler() {
+      const username = document.querySelector('#username').value
+      const password = document.querySelector('#password').value
+
+      const res = await fetch('/api/users/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username,
+          password
+        })
+      })
+
+      const data = await res.json()
+
+      if (data.code === 200) {
+        location.replace('/login')
+      } else {
+        alert(data.message)
+      }
+    }
+
+  </script>
+</body>
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/lib/markdown/cherry-markdown.min.css" />
+  <script src="/lib/markdown/cherry-markdown.min.js"></script>
+
+  <title>新建文章</title>
+  <%- include('./layout/header.ejs') %>
+</head>
+
+<body>
+  <%- include('./layout/nav.ejs') %>
+
+
+    <main>
+      <h2>新建文章</h2>
+      <button id="saveBtn">保存</button>
+
+      <br>
+      <br>
+
+      <input id="title" type="text" placeholder="请输入标题">
+      <br>
+      <br>
+      <textarea id="description" placeholder="请输入文章描述"></textarea>
+
+      <article id="articleContent" style="height: 600px;margin: 24px 0"></article>
+    </main>
+
+    <script>
+      const article = {
+        content: '',
+        description: '',
+      };
+
+      let cherry = new Cherry({
+        id: 'articleContent',
+        value: '',
+        callback: {
+          afterChange: function (md, html) {
+            console.log('change', md);
+
+            article.content = md;
+          }
+        },
+      });
+
+      const saveBtn = document.querySelector('#saveBtn');
+
+      saveBtn.addEventListener('click', submitSave);
+
+      async function submitSave() {
+        const payload = {
+          ...article,
+          content: article.content,
+          title: document.querySelector('#title').value,
+          description: document.querySelector('#description').value,
+        };
+
+        if (!payload.title) return alert('文章标题不能为空!')
+        if (!payload.content) return alert('文章内容不能为空!')
+
+        const res = await fetch('/api/posts/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify(payload)
+        }).then(res => res.json());
+
+        if (res.code === 200) {
+          location.replace(`/article/detail/${res.data.id}`)
+        }
+      }
+
+    </script>
+</body>
+
+</html>

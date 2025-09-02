@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>登录</title>
+  <%- include('../layout/header.ejs') %>
+</head>
+
+<body>
+  <input type="text" id="username" placeholder="用户名">
+  <input type="password" id="password" placeholder="密码">
+
+  <button id="login">登录</button>
+  <br>
+  <br>
+  <a href="/register">没账号？去注册</a>
+
+
+  <script>
+    const btn = document.querySelector('#login');
+
+    btn.addEventListener('click', handler);
+
+    async function handler() {
+      const username = document.querySelector('#username').value;
+      const password = document.querySelector('#password').value;
+
+      const res = await fetch('/api/users/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          username,
+          password
+        })
+      });
+
+      const data = await res.json();
+
+      if (data.code === 200) {
+        const params = new URLSearchParams(window.location.search);
+        const redirectURL = params.get('redirect');
+
+        location.replace(redirectURL ? decodeURIComponent(redirectURL) : '/');
+      } else {
+        alert(data.message);
+      }
+    }
+
+  </script>
+</body>
+
+</html>

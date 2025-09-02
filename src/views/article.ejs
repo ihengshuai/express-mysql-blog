@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>文章详情</title>
+  <link rel="stylesheet" href="/lib/markdown/cherry-markdown.min.css" />
+  <script src="/lib/markdown/cherry-markdown.min.js"></script>
+
+  <%- include('./layout/header.ejs') %>
+</head>
+
+<body>
+  <%- include('./layout/nav.ejs') %>
+
+  <script>
+    const article = <%- article %> || {}
+  </script>
+
+  <main>
+    <h2>文章详情</h2>
+    <% if(user.logged){ %>
+      <button id="updateBtn">编辑</button>
+    <% } %>
+    <h3>
+      标题：<%= title %>
+    </h3>
+    <h4>描述：<%= description %></h4>
+    <p>作者：<%= username %>
+    </p>
+    <p>发布时间：<%= createTime %>
+    </p>
+
+    <article id="articleContent"></article>
+  </main>
+
+  <script>
+    let cherry = new Cherry({
+      id: 'articleContent',
+      value: article.content,
+      preview: true,
+      editor: {
+        defaultModel: 'previewOnly',
+        keepDocumentScrollAfterInit: true,
+      },
+      callback: {
+        afterChange: function(md, html) {
+          console.log('change');
+        }
+      },
+    })
+
+    const updateBtn = document.querySelector('#updateBtn');
+    updateBtn.addEventListener('click', () => {
+      location.href = '/article/update/' + article.id;
+    })
+
+  </script>
+</body>
+
+</html>

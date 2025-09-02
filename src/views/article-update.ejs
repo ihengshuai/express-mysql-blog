@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <link rel="stylesheet" href="/lib/markdown/cherry-markdown.min.css" />
+  <script src="/lib/markdown/cherry-markdown.min.js"></script>
+  
+  <%- include('./layout/header.ejs') %>
+  <title>编辑文章 - <%= article.title %> </title>
+
+</head>
+<body>
+  <%- include('./layout/nav.ejs') %>
+
+  <script>
+    const article = <%- article %> || {}
+  </script>
+
+  <main>
+    <h2>文章详情</h2>
+    <button id="saveBtn">保存</button> | 
+    <button id="deleteBtn">删除</button> |
+    <button id="viewPost">查看文章</button>
+    <h3>
+      标题：<input type="text" id="title" placeholder="请输入标题" value="<%= title %>">
+    </h3>
+
+    <h5>
+      描述
+      <textarea type="text" id="description" placeholder="请输入文章描述">
+<%= description %>
+      </textarea>
+    </h5>
+    <p>作者：<%= username %>
+    </p>
+    <p>发布时间：<%= createTime %>
+    </p>
+
+    
+    <article id="articleContent" style="height: 600px;margin: 24px 0"></article>
+  </main>
+
+  <script>
+    let cherry = new Cherry({
+      id: 'articleContent',
+      value: article.content,
+      callback: {
+        afterChange: function(md, html) {
+          console.log('change', md);
+
+          article.content = md
+        }
+      },
+    })
+
+    const saveBtn = document.querySelector('#saveBtn')
+    const deleteBtn = document.getElementById('deleteBtn')
+    const viewPost = document.getElementById('viewPost')
+
+    viewPost.addEventListener('click', () => {
+      window.open(`/article/detail/${article.id}`, '_blank')
+    })
+
+    saveBtn.addEventListener('click', submitSave)
+    deleteBtn.addEventListener('click', deleteArticle)
+
+    async function submitSave() {
+      const payload = {
+        ...article,
+        content: article.content,
+        title: document.getElementById('title').value,
+        description: document.getElementById('description').value,
+      }
+
+      const res = await fetch('/api/posts/update/' + article.id, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(payload)
+      }).then(res => res.json())
+
+      if (res.code === 200 && res.data === true) {
+        alert('保存成功')
+      }
+    }
+
+    async function deleteArticle() { 
+      const res = await fetch('/api/posts/' + article.id, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        }
+      }).then(res => res.json())
+
+      if (res.code === 200 && res.data === true) {
+        alert('删除成功')
+        location.replace('/')
+      } else {
+        alert('删除失败:' + res.message)
+      }
+    }
+
+  </script>
+</body>
+</html>
